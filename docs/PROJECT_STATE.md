@@ -1,6 +1,6 @@
 # XP Corporate SSO — Estado do projeto
 
-**Atualização:** 22/12/2026. **Stage atual:** 01 — Architecture Alternatives Assessment concluído no escopo documental; recomendação condicional aguardando aceite humano. Stage 00/00.A aprovados pelo responsável para avaliação de alternativas. Nenhuma implementação ou POC iniciada. [Descoberta](stage-00/DISCOVERY_REPORT.md), [validação 00.A](stage-00/STAGE_00A_VALIDATION_REPORT.md) e [checklist](stage-00/STAGE_00_ACCEPTANCE.md).
+**Atualização:** 22/12/2026. **Stage atual:** 02 — Architecture & Threat Modeling (desenho proposto) concluído documentalmente, aguardando aceite humano para Stage 03.A. Stage 00/00.A e Stage 01 R1 aceitos pelo responsável para avaliação/desenho. Nenhuma implementação, execução de WordPress ou POC iniciada. [ADR Stage 01](stage-01/RECOMMENDED_APPROACH.md), [arquitetura](stage-02/ARCHITECTURE_DESIGN.md), [aceite Stage 02](stage-02/STAGE_02_ACCEPTANCE.md).
 
 ## Contexto e objetivos
 
@@ -15,7 +15,7 @@ O código customizado em produção não está disponível. O suporte informou v
 - Preservar WP_User e IDs, conteúdo, autoria e histórico; auto-provisionamento opcional e desabilitado por padrão; role manual e avaliar grupos/App Roles.
 - Governança do ciclo de vida, revogação de sessões e caminhos alternativos para corp, segregação dos fluxos de outros públicos, contas de serviço e suporte.
 - Protocolo/criptografia por bibliotecas consolidadas. POO/modularidade, DI/PSR-4 e PHP moderno, qualidade e segurança by design são requisitos da futura implementação.
-- Stage 00 é investigação e documentação; qualquer escolha arquitetural definitiva ou alteração de código depende de aprovação humana.
+- Stages 00–02 são investigação e planejamento; hipóteses atuais: OIDC-first, plugin próprio concorrendo com WPO365 OIDC, monólito modular, identidade tenant + oid, grant por escopo e bloqueio durável dominante; single-site POC, D1→D2, provisionamento OFF. Qualquer escolha definitiva ou alteração de código depende de aprovação humana e evidências.
 
 ## Decisões pendentes
 
@@ -28,18 +28,20 @@ O código customizado em produção não está disponível. O suporte informou v
 | Migração | Vínculo imutável, tratamento de colisões/órfãos, escopo de sites e roles. |
 | Qualidade/deploy | Matriz PHP/WP/VIP, distribuição, CI/CD, observabilidade e critérios de suporte. |
 | Aceite Stage 00/00.A | Inventário local, hashes e referências físicas concluídos, 16 findings (13 revalidados + 3 novos), lint 12/12 e provas isoladas. Aceite humano concedido para Stage 01. |
-| Aceite Stage 01 | Avaliação documental concluída, todos candidatos ainda com gates pendentes. Stage 02 exige aceite humano da hipótese. |
+| Aceite Stage 01 R1 | Avaliação documental aceita para desenho Stage 02; todos candidatos ainda com gates pendentes. |
+| Aceite Stage 02 | Arquitetura/threat model propostos, rastreabilidade SEC/GOV, critérios de biblioteca e POC. Aceite humano pendente para Stage 03.A. |
 
 ## Próximas etapas propostas
 
-1. Revisar entregáveis Stage 01, aprovar ou ajustar hipótese OIDC-first, C e B1 concorrente. Obter evidências do fornecedor antes de esforço irreversível.
-2. Stage 02: arquitetura e threat modeling condicional, contratos, riscos e critérios de POC; não implementar produção.
-3. Stage 03: POC WordPress local com identidades sintéticas, validar gates, biblioteca, B1 versus C, prazo de revogação e compatibilidade.
-4. Após seleção fundamentada, implementação, testes, revisão independente, migração, rollout e operação. Decisões de IAM/AppSec/VIP para adoção real permanecem pendentes.
+1. Revisar Stage 02; aprovar hipóteses e escopo Stage 03.A.
+2. Stage 03.A: laboratório WordPress pessoal isolado e seleção de biblioteca OIDC; versões, smoke test e relatório, sem implementar auth.
+3. Stage 03.B: POC vertical própria com identidade e fonte de grant sintéticas, fluxo OIDC e revogação local.
+4. Stage 03.C: validar WPO365 com edição disponível/legítima, comparar gates e revisar ADR. Se edição indisponível, registrar limitação, não declarar B1 tecnicamente refutado.
+5. Após seleção fundamentada e aceite, implementação, testes, revisão independente, migração, rollout e operação; implementação de D2 e validações IAM/AppSec/VIP quando pertinentes à adoção real.
 
 ## Limitações registradas
 
-A cópia extraída foi identificada e verificada por hashes; Git do workspace está disponível, mas sem histórico próprio de upstream. Correspondência dos arquivos com ZIP original verificada em revisão; autenticidade independente do commit no GitHub continua pendente. Cópia JWT identificada por correspondência normalizada, manifesto Composer inconsistente. Código e configuração XP ausentes. PHP lint 12/12 e testes CLI isolados com funções simuladas, sem WordPress real. PHPCS/WPCS/VIPCS e análise estática automatizada especializada indisponíveis. A skill OWASP foi usada como referência pública, sem cópia local revisada. Essas limitações ficam registradas para validações futuras, sem bloquear a avaliação de alternativas. Não há certificação ASVS ou confirmação de vulnerabilidade em produção. Stage 01 (revisão 1) reconsiderou a prioridade do protocolo a partir da evidência operacional relatada pelo responsável; OIDC já está em uso em VIP, sem inspeção do ambiente nem confirmação de suporte contratual. Stage 01 foi pesquisa documental pública; não instalou, executou nem auditou os plugins candidatos ou a biblioteca candidata. Preços e versões exigem validação e todos os gates de adoção seguem pendentes.
+A cópia extraída foi identificada e verificada por hashes; Git do workspace está disponível, mas sem histórico próprio de upstream. Correspondência dos arquivos com ZIP original verificada em revisão; autenticidade independente do commit no GitHub continua pendente. Cópia JWT identificada por correspondência normalizada, manifesto Composer inconsistente. Código e configuração XP ausentes. PHP lint 12/12 e testes CLI isolados com funções simuladas, sem WordPress real. PHPCS/WPCS/VIPCS e análise estática automatizada especializada indisponíveis. A skill OWASP foi usada como referência pública, sem cópia local revisada. Essas limitações ficam registradas para validações futuras, sem bloquear a avaliação de alternativas. Não há certificação ASVS ou confirmação de vulnerabilidade em produção. Stage 01 (revisão 1) reconsiderou a prioridade do protocolo a partir da evidência operacional relatada pelo responsável; OIDC já está em uso em VIP, sem inspeção do ambiente nem confirmação de suporte contratual. Stage 01 foi pesquisa documental pública; não instalou, executou nem auditou os plugins candidatos ou a biblioteca candidata. Preços e versões exigem validação e todos os gates de adoção seguem pendentes. Stage 02 propõe arquitetura, controles e testes; não fixou biblioteca, não executou WordPress, não aferiu compatibilidade VIP ou SLO. A biblioteca facile-it 1.2.0 foi observada documentalmente, PKCE integral não confirmado; jumbojett alternativo com S256 documentado. Runtimes e versões exatas verificar no Stage 03.A.
 
 ## Documentação
 
@@ -67,3 +69,16 @@ A cópia extraída foi identificada e verificada por hashes; Git do workspace es
 | [DECISION_MATRIX](stage-01/DECISION_MATRIX.md) | Gates e sensibilidade |
 | [RECOMMENDED_APPROACH](stage-01/RECOMMENDED_APPROACH.md) | ADR proposta, riscos e contrapontos |
 | [STAGE_01_ACCEPTANCE](stage-01/STAGE_01_ACCEPTANCE.md) | Checklist e pendências |
+
+
+### Stage 02
+
+| Documento | Conteúdo |
+|---|---|
+| [ARCHITECTURE_DESIGN](stage-02/ARCHITECTURE_DESIGN.md) | Componentes, fluxos, fronteiras, contratos, ADRs propostas |
+| [IDENTITY_AND_LIFECYCLE_DESIGN](stage-02/IDENTITY_AND_LIFECYCLE_DESIGN.md) | Política, identidade, estado, revogação e SLO |
+| [THREAT_MODEL](stage-02/THREAT_MODEL.md) | Riscos defensivos e rastreabilidade SEC/GOV |
+| [DEPENDENCY_EVALUATION](stage-02/DEPENDENCY_EVALUATION.md) | Shortlist biblioteca e gates de escolha |
+| [POC_AND_TEST_PLAN](stage-02/POC_AND_TEST_PLAN.md) | Plano Stage 03, casos e evidências |
+| [STAGE_02_ACCEPTANCE](stage-02/STAGE_02_ACCEPTANCE.md) | Checklist e pendências |
+| [STAGE_03A_PROMPT](stage-02/STAGE_03A_PROMPT.md) | Prompt de setup do laboratório local |
