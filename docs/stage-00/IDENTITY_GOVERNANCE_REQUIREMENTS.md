@@ -1,6 +1,6 @@
 # Stage 00 — Requisitos de governança de identidades
 
-**Data:** 21/12/2026. Proposta para discussão com IAM, Cybersecurity e responsáveis WordPress. A referência pública upstream analisada contém matching e atribuição de roles no login. A implementação customizada da XP não foi disponibilizada. A análise de riscos do upstream não comprova comportamento ou vulnerabilidades em produção.
+**Data:** 21/12/2026. Proposta para discussão com IAM, Cybersecurity e responsáveis WordPress. A referência upstream, revalidada na cópia local no Stage 00.A, contém matching e atribuição de roles no login. A implementação customizada da XP não foi disponibilizada. A análise de riscos do upstream não comprova comportamento ou vulnerabilidades em produção.
 
 ## 1. Princípios e modelo de identidade
 

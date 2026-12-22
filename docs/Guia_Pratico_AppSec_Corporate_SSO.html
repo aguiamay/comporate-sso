@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guia de estudo · XP Corporate SSO</title>
+<style>
+:root{color-scheme:light;--ink:#1c2430;--muted:#505966;--paper:#fff;--line:#d8dde4;--soft:#f4f6f8;--yellow:#ffce32}*{box-sizing:border-box}body{margin:0;background:#eef1f4;color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif}main{max-width:920px;margin:28px auto;background:var(--paper);padding:36px 48px;border-radius:12px}header{border-top:6px solid var(--yellow);padding-top:18px;margin-bottom:22px}h1{font-size:32px;line-height:1.15;margin:8px 0}h2{font-size:23px;line-height:1.2;margin:34px 0 12px;border-bottom:1px solid var(--line);padding-bottom:9px}h3{font-size:18px;margin:20px 0 5px}p{margin:8px 0}ul,ol{padding-left:23px;margin:8px 0 16px}li{margin:4px 0}.sub,.small{color:var(--muted);font-size:14px}.callout{border-left:5px solid var(--yellow);background:#fff8da;padding:11px 16px;margin:14px 0}.say{border-left:3px solid #75818c;background:var(--soft);padding:9px 14px;margin:10px 0}.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}.flow span{background:var(--soft);border:1px solid var(--line);padding:9px 12px;border-radius:6px;font-weight:600}.flow b{color:var(--muted)}table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:14px}th{background:#222b36;color:#fff;text-align:left}th,td{padding:9px 10px;border:1px solid var(--line);vertical-align:top}tr:nth-child(even) td{background:var(--soft)}nav{display:flex;gap:8px 15px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}a{color:#174b88}code{background:var(--soft);padding:1px 4px;border-radius:3px}footer{border-top:1px solid var(--line);margin-top:32px;padding-top:16px}@media(max-width:640px){main{margin:0;padding:20px;border-radius:0}h1{font-size:27px}table{font-size:12px}td,th{padding:6px}}@media print{body{background:white;font-size:10.5pt}main{max-width:none;margin:0;padding:0;border-radius:0}nav{display:none}h2{break-after:avoid;margin-top:20px}h3{break-after:avoid}tr,.callout,.say,.flow{break-inside:avoid}a{color:inherit;text-decoration:none}th{background:#e3e6ea;color:#111}table{font-size:9.5pt}@page{size:A4;margin:16mm}}
+
+/* Dark mode for on-screen reading; existing print styles remain untouched. */
+@media screen {
+  :root {color-scheme:dark;--ink:#dedfe3;--muted:#aeb7c2;--paper:#191e25;--line:#353d49;--soft:#232a33;--yellow:#e8bc45}
+  body {background:#101419;color:var(--ink)}
+  main {background:var(--paper)}
+  .callout {background:#2d2820;border-left-color:#d9ae47;color:#e8ddc2}
+  .say {background:var(--soft);border-left-color:#8999ad}
+  th {background:#303946;color:#f0f2f5}
+  a {color:#92bded}
+  a:hover {color:#c5dfff}
+  a:focus-visible {outline:2px solid #e8bc45;outline-offset:3px}
+  code {color:#e8d8a8}
+}
+</style></head><body><main>
+<header><div class="sub">MATERIAL DE ESTUDO · REUNIÃO COM APPSEC</div><h1>XP Corporate SSO</h1><p><strong>Guia prático para entender e defender o desenvolvimento seguro da solução</strong></p><p class="small">Proposta em fase de diagnóstico. Protocolos, ferramentas, controles e critérios de aceite ainda precisam ser validados em conjunto com AppSec, IAM e WordPress VIP.</p></header>
+<nav><a href="#fala">Abertura</a><a href="#login">Autenticação</a><a href="#gov">Governança</a><a href="#tools">Ferramentas</a><a href="#tests">Testes</a><a href="#processo">Processo</a><a href="#perguntas">Perguntas</a><a href="#reuniao">Decisões</a></nav>
+<section id="fala"><h2>1. O que estamos fazendo e por quê?</h2><p>A XP utiliza uma integração antiga para login de colaboradores no WordPress. A proposta é avaliar uma solução moderna e reutilizável, que não apenas autentique, mas respeite a governança de acesso corporativa.</p><div class="say"><strong>Como explicar em 30 segundos:</strong> “Queremos modernizar a integração com Entra ID. Antes de escolher ou implementar um plugin, vamos identificar os riscos do legado, estudar alternativas mantidas, definir critérios de segurança com AppSec e testar a solução. Um requisito crítico é garantir que a perda de autorização no Entra seja refletida no WordPress, inclusive nas sessões abertas.”</div><p><strong>O que sabemos:</strong> o suporte VIP recomendou avaliar uma opção mantida; o upstream enviado contém pontos que exigem análise. <strong>O que não sabemos:</strong> a versão efetivamente implantada não foi auditada aqui; ainda não escolhemos SAML, OIDC ou uma biblioteca. Não confundir diagnóstico com vulnerabilidade comprovada em produção.</p></section>
+<section id="login"><h2>2. Entenda o fluxo de autenticação</h2>
+<div class="flow"><span>Colaborador</span><b>→</b><span>WordPress</span><b>→</b><span>Microsoft Entra ID</span><b>→</b><span>Validação no WordPress</span><b>→</b><span>Sessão local</span></div>
+<p>O WordPress não precisa receber a senha corporativa. Redireciona o colaborador ao Entra ID, que aplica suas políticas. Ao retornar, o WordPress valida a resposta, decide se aquele usuário pode entrar e cria a sessão local.</p>
+<table><thead><tr><th>Conceito</th><th>O que significa na prática</th></tr></thead><tbody>
+<tr><td><strong>SSO</strong><br>Single Sign-On</td><td>Utilizar a identidade corporativa para acessar aplicações, aproveitando a autenticação existente quando permitido.</td></tr>
+<tr><td><strong>IdP</strong><br>Identity Provider</td><td>Quem autentica e fornece informações de identidade: Entra ID.</td></tr>
+<tr><td><strong>Autenticação × autorização</strong></td><td>Autenticação: “quem é você?”. Autorização: “o que você pode acessar ou fazer?”. Estar autenticado na XP não implica acesso a qualquer site.</td></tr>
+<tr><td><strong>Tenant</strong></td><td>Diretório de identidades. Pode conter vários domínios e convidados. O domínio do e-mail sozinho não comprova autorização.</td></tr>
+<tr><td><strong>MFA e Conditional Access</strong></td><td>MFA exige fatores adicionais. Conditional Access aplica regras de acesso, como condições de dispositivo, risco ou autenticação, segundo política corporativa.</td></tr>
+<tr><td><strong>OAuth 2.0</strong></td><td>Framework de autorização para acesso delegado a recursos. Não é, isoladamente, um protocolo de login.</td></tr>
+<tr><td><strong>OIDC</strong><br>OpenID Connect</td><td>Camada de identidade sobre OAuth 2.0, que permite ao cliente validar a identidade autenticada, normalmente por meio de um ID Token.</td></tr>
+<tr><td><strong>SAML 2.0</strong></td><td>Outro padrão de SSO; utiliza mensagens XML e assertions validadas, incluindo assinatura e condições de validade. A documentação oficial da VIP cobre SAML.</td></tr>
+<tr><td><strong>JWT / claims</strong></td><td>JWT é um formato de token; claims são informações, como emissor, destinatário e validade. Assinatura não significa criptografia do conteúdo. Decodificar um token não significa confiar nele.</td></tr>
+</tbody></table>
+<h3>Se optarmos por OIDC, o que são state, nonce e PKCE?</h3><ul>
+<li><strong>state:</strong> associa o retorno à solicitação de login iniciada e ajuda a proteger contra login CSRF quando corretamente vinculado à sessão.</li>
+<li><strong>nonce:</strong> vincula o ID Token à solicitação e ajuda a evitar reutilização indevida.</li>
+<li><strong>PKCE:</strong> vincula a troca do authorization code ao cliente que iniciou o fluxo, dificultando o uso de um código interceptado.</li>
+<li><strong>Issuer, audience e validade:</strong> verificam se o token veio do emissor confiável, foi destinado à aplicação correta e é válido naquele momento. A assinatura deve ser validada com chaves confiáveis e algoritmo permitido.</li></ul>
+<div class="say"><strong>Se perguntarem “por que não criar tudo na mão?”:</strong> “Porque autenticação e criptografia são áreas em que detalhes de implementação podem introduzir falhas graves. Quero usar bibliotecas consolidadas e concentrar nosso código nas regras de negócio, autorização e integração WordPress.”</div>
+</section>
+<section id="gov"><h2>3. Governança: o ponto mais importante</h2>
+<p>Imagine um editor da XP conectado ao wp-admin. No dia do desligamento, o IAM bloqueia sua conta no Entra. Isso não encerra automaticamente uma sessão WordPress previamente criada; a própria aplicação precisa fazer cumprir a revogação.</p>
+<div class="flow"><span>Desligamento no Entra</span><b>→</b><span>Comunicação do bloqueio</span><b>→</b><span>Negar acesso local</span><b>→</b><span>Invalidar sessões</span></div>
+<p><strong>A proposta:</strong> o Entra é a fonte de autoridade para elegibilidade de acesso corporativo. A aplicação local continua responsável por aplicar a autorização, inclusive revogar sessões. Não precisamos apagar o usuário: seus posts e histórico devem permanecer.</p>
+<table><thead><tr><th>Termo</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td><strong>Application Assignment</strong></td><td>Acesso ao WordPress A concedido apenas a pessoas ou grupos atribuídos a essa aplicação.</td></tr>
+<tr><td><strong>App Roles / grupos</strong></td><td>O grupo de editores pode receber uma permissão correspondente; o usuário não vira administrador automaticamente.</td></tr>
+<tr><td><strong>Provisionamento / desprovisionamento</strong></td><td>Criar ou habilitar acesso quando autorizado; desabilitar e revogar quando deixa de ser elegível.</td></tr>
+<tr><td><strong>SCIM</strong></td><td>Protocolo para sincronizar o ciclo de vida de contas. Pode informar que uma conta deve ser desativada; não garante revogação instantânea por si só.</td></tr>
+<tr><td><strong>Microsoft Graph</strong></td><td>API que permite consultar, com permissões autorizadas, dados do diretório. Uma sincronização periódica pode detectar divergências.</td></tr>
+<tr><td><strong>Revogação emergencial</strong></td><td>Mecanismo prioritário de bloqueio local em caso de incidente ou desligamento urgente.</td></tr>
+<tr><td><strong>Fail closed</strong></td><td>Na ausência de validação necessária, não conceder novo acesso. Para sessões já abertas, definir limite de validade, política de falha e reavaliação.</td></tr>
+</tbody></table>
+<div class="callout"><strong>Pergunta decisiva para o AppSec e IAM:</strong> quanto tempo no máximo pode transcorrer entre a retirada do acesso no Entra e o bloqueio efetivo em todos os sites, inclusive de sessões abertas? A resposta determina a arquitetura; não prometemos revogação instantânea antes de validá-la.</div>
+<p>Também precisamos impedir que a identidade bloqueada use senha local, recuperação de senha, Application Passwords ou outra integração para contornar a política. Preservar os fluxos independentes de clientes, assinantes institucionais e suporte VIP, com exceções controladas e auditadas.</p>
+</section>
+<section id="tools"><h2>4. Ferramentas de segurança sem decorar siglas</h2>
+<p><strong>Pense em três lugares diferentes:</strong> código que escrevemos, dependências que importamos e aplicação em execução. Cada análise cobre uma parte do risco.</p>
+<table><thead><tr><th>Categoria / exemplo</th><th>O que verifica</th><th>Exemplo no SSO</th></tr></thead><tbody>
+<tr><td><strong>SAST</strong><br>Semgrep</td><td>Código-fonte e padrões de segurança, sem depender do site rodando.</td><td>Entrada externa chegando a uma operação sensível sem validação.</td></tr>
+<tr><td><strong>SCA</strong><br>Composer Audit</td><td>Dependências conhecidas e advisories.</td><td>Biblioteca JWT vulnerável ou desatualizada.</td></tr>
+<tr><td><strong>DAST</strong><br>OWASP ZAP</td><td>Aplicação em execução por meio de requisições; pode envolver testes autenticados.</td><td>Problemas em rotas, cabeçalhos ou respostas. Não substitui testes de governança.</td></tr>
+<tr><td><strong>Secret scanning</strong><br>Gitleaks</td><td>Indícios de credenciais no código ou no histórico Git.</td><td>Client Secret incorporado ao repositório.</td></tr>
+<tr><td><strong>SBOM</strong><br>CycloneDX</td><td>Inventário dos componentes que compõem o software, com versões.</td><td>Saber quais bibliotecas são distribuídas em cada release.</td></tr>
+<tr><td><strong>PHPStan</strong></td><td>Erros de tipos, contratos e possíveis falhas estruturais.</td><td>Uma resposta HTTP inesperada sendo tratada como identidade válida.</td></tr>
+<tr><td><strong>PHPCS / VIP</strong></td><td>Padrões de código e regras da plataforma, inclusive regras de segurança e performance.</td><td>Escaping, sanitização e APIs WordPress inadequadas. Não é pentest.</td></tr>
+<tr><td><strong>Pest / PHPUnit</strong></td><td>Executa os testes escritos pela equipe.</td><td>Comprovar que o usuário sem autorização é rejeitado.</td></tr>
+</tbody></table>
+<div class="say"><strong>Como responder sobre ferramentas:</strong> “Temos candidatos para cada categoria. Prefiro utilizar as ferramentas já homologadas pela XP, integradas ao CI. Não considero um scanner sem alertas prova de ausência de vulnerabilidades.”</div>
+<p><strong>Sobre as IAs:</strong> Codex e Claude são apoio para engenharia e revisão, não certificadores. Confirmar política de uso, tratamento de código e dados, ferramentas autorizadas, permissões e revisão humana. Não enviar segredos, dados pessoais nem permitir testes em produção por agentes. Não utilizar uma skill externa sem revisar e fixar sua versão.</p>
+</section>
+<section id="tests"><h2>5. Testes: mostre como você vai provar os controles</h2>
+<h3>OWASP Top 10, ASVS e Threat Modeling</h3><p>Top 10 é uma lista de categorias de riscos; <strong>ASVS</strong> é um conjunto de requisitos verificáveis de segurança. Usaremos uma matriz de requisitos aplicáveis e evidências, não uma declaração genérica de estar “em conformidade”. Threat Modeling é o exercício de identificar ativos, quem confia em quem, onde alguém pode interferir e como mitigar. STRIDE é uma técnica para organizar ameaças, tais como falsificação de identidade, adulteração e elevação de privilégio.</p>
+<p><strong>Exemplo:</strong> ativo = sessão de administrador; ameaça = usuário não autorizado consegue sessão; controle = validar identidade e autorização antes de criar sessão; evidência = teste automatizado que rejeita o acesso.</p>
+<table><thead><tr><th>Tipo de teste</th><th>Entenda com um exemplo</th></tr></thead><tbody>
+<tr><td>Unitário</td><td>Testar a política de autorização isoladamente: um usuário não atribuído à aplicação é rejeitado, usando dados sintéticos.</td></tr>
+<tr><td>Integração</td><td>Verificar se o WordPress cria ou revoga corretamente a sessão e mantém a autoria do usuário.</td></tr>
+<tr><td>End-to-end</td><td>Simular todo o login em WordPress local/preprod com Entra de testes.</td></tr>
+<tr><td>DAST / pentest</td><td>Testar o sistema rodando em escopo autorizado; o pentest acrescenta análise humana e exploração controlada de falhas lógicas.</td></tr>
+<tr><td>Regression / mutation</td><td>Reexecutar casos após mudanças; mutation testing verifica se testes detectam alterações propositalmente incorretas no código.</td></tr>
+</tbody></table>
+<h3>Casos indispensáveis</h3><ul><li>Colaborador autorizado entra; não autorizado, outro tenant ou convidado não autorizado não entra.</li><li>Resposta inválida, expirada, destinada a outro aplicativo ou repetida é rejeitada.</li><li>Remoção de privilégios e desligamento também afetam sessões abertas, dentro do prazo aprovado.</li><li>Login alternativo não contorna o bloqueio; usuários não corporativos e suporte continuam conforme política.</li><li>Falha no Entra, sincronização ou cache não concede acesso indevido; eventos de falha geram alerta.</li><li>Logs não contêm credenciais ou tokens; dados pessoais são minimizados.</li></ul>
+<div class="callout"><strong>O que diferencia um bom teste?</strong> Ele comprova o resultado necessário. Cobertura percentual sozinha não demonstra segurança. Testes negativos são críticos: devem comprovar que o acesso indevido é negado.</div>
+</section>
+<section id="processo"><h2>6. Processo seguro, do início à manutenção</h2><ol>
+<li><strong>Discovery:</strong> inventário e auditoria do upstream, sem modificar código. Registrar que a versão de produção não foi disponibilizada.</li>
+<li><strong>Arquitetura:</strong> comparar plugin mantido, SAML e OIDC, modelar ameaças e alinhar com VIP/IAM/AppSec.</li>
+<li><strong>Implementação:</strong> OOP, SOLID, dependências isoladas e testes; evitar código próprio para protocolos e criptografia.</li>
+<li><strong>CI/CD:</strong> executar testes e scanners nos PRs; impedir publicação quando requisitos bloqueantes falharem, conforme política XP.</li>
+<li><strong>Homologação:</strong> ambiente isolado, credenciais de testes, revisão humana, pentest conforme escopo e plano de rollback.</li>
+<li><strong>Operação:</strong> atualização de dependências, logs de segurança, alertas, revogação e auditoria periódica.</li></ol>
+<p><strong>Quality gate:</strong> condição que precisa ser aprovada antes de avançar. Exemplo: nenhum finding alto/crítico sem correção ou aceite formal segundo a política, testes obrigatórios aprovados e revisão AppSec.</p><p><strong>SIEM:</strong> centralização e correlação de eventos de segurança. Exemplos de eventos: login negado, alteração de role, revogação e falha de sincronização; sem registrar tokens ou segredos.</p>
+<div class="say"><strong>Fale sobre evidências:</strong> “Quero rastrear requisito → controle → teste → evidência. O AppSec poderá acompanhar as decisões e validar resultados antes de liberar a solução.”</div>
+</section>
+<section id="perguntas"><h2>7. Perguntas de improviso — tente responder antes de ler</h2>
+<h3>“Qual protocolo vocês vão usar?”</h3><p>Ainda não definimos. A VIP documenta SAML; OIDC é utilizado no legado. Vamos comparar suporte, bibliotecas, manutenção e governança com AppSec.</p>
+<h3>“Se o usuário foi desligado, o Entra não resolve sozinho?”</h3><p>O Entra bloqueia a identidade, mas o WordPress controla a sessão local. Precisamos de uma comunicação e política para bloqueio, invalidação de sessão e remoção de privilégios.</p>
+<h3>“Se a biblioteca não tiver CVEs, ela é segura?”</h3><p>Não necessariamente. CVEs identificam problemas conhecidos. Precisamos analisar manutenção, configuração, código e testes.</p>
+<h3>“Por que ter PHPStan e SAST?”</h3><p>PHPStan ajuda na correção estrutural e de tipos; SAST busca padrões e fluxos de risco. Há interseção, mas um não substitui o outro.</p>
+<h3>“Vão testar a produção com ZAP ou IA?”</h3><p>Não por iniciativa própria. Testes dinâmicos ativos precisam de ambiente, escopo e autorização. Vamos utilizar dados e identidades sintéticos.</p>
+<h3>“Como evitam que IA introduza vulnerabilidades?”</h3><p>Ferramentas autorizadas, escopo restrito, revisão humana, testes e análises de segurança; IA não aprova releases nem tem acesso irrestrito a dados/ambientes.</p>
+<h3>“Como garantir que o plugin não tem vulnerabilidades?”</h3><p>Não existe garantia absoluta. O compromisso é reduzir risco com controles testáveis, validação independente, atualização e monitoramento contínuos.</p>
+<h3>“E se tiver que responder algo que você ainda não sabe?”</h3><p>“Esse ponto não foi definido ainda. É justamente o que quero validar com vocês antes da implementação. Vou registrá-lo como requisito e trazer evidências na próxima etapa.”</p>
+</section>
+<section id="reuniao"><h2>8. O que precisamos sair da reunião sabendo</h2>
+<ul><li>Ferramentas corporativas de SAST, SCA, DAST, secret scanning e política de uso de IA.</li><li>Requisitos obrigatórios, baseline ASVS e critérios de aprovação.</li><li>Preferência por protocolo e regras de App Registration/Enterprise Application.</li><li>Prazo máximo de revogação (normal e emergencial) e política de autorização durante falhas.</li><li>Integrações de IAM, permissões Graph aceitáveis, logs/SIEM e responsáveis.</li><li>Escopo de pentest, responsáveis por revisão e pontos de acompanhamento.</li></ul>
+<div class="callout"><strong>Resumo para memorizar:</strong> identidade vem do Entra; acesso é uma decisão explícita; a sessão local precisa ser revogável; não reinventamos protocolos; os controles serão comprovados por evidências e revisados por AppSec.</div></section>
+<footer><h3>Referências oficiais para estudo</h3><ul class="small">
+<li><a href="https://asvs.owasp.org/">OWASP ASVS</a> — requisitos verificáveis.</li>
+<li><a href="https://learn.microsoft.com/entra/identity/users/users-revoke-access">Microsoft Entra — revogação de acesso</a> — responsabilidade pelas sessões locais.</li>
+<li><a href="https://docs.wpvip.com/security-controls/wordpress/sso/">WordPress VIP — SSO</a> — suporte e requisitos.</li>
+<li><a href="https://learn.microsoft.com/en-us/entra/identity-platform/v2-protocols-oidc">Microsoft Entra — OpenID Connect</a> — fluxo e validação.</li>
+<li><a href="https://learn.microsoft.com/entra/identity/app-provisioning/how-provisioning-works">Microsoft Entra — provisionamento</a> — ciclo de vida.</li>
+<li><a href="https://devguide.owasp.org/en/05-implementation/05-static-analysis/">OWASP Developer Guide — análise estática</a>.</li>
+<li><a href="https://csrc.nist.gov/Pubs/sp/800/218/Final">NIST SSDF</a> — práticas de desenvolvimento seguro.</li></ul><p class="small">Este guia é material de preparação, não relatório de auditoria ou evidência de controles implementados.</p></footer>
+</main></body></html>

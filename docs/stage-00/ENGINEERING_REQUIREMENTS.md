@@ -1,6 +1,6 @@
 # Stage 00 — Requisitos de engenharia e qualidade
 
-**Data:** 21/12/2026. Requisitos para alternativas futuras e decisão de arquitetura. A referência pública upstream foi lida parcialmente por navegador, sem checkout ou fork XP. Achados técnicos do upstream não comprovam vulnerabilidades na versão em produção. Nenhuma arquitetura foi selecionada e não há implementação nesta etapa.
+**Data:** 21/12/2026. Requisitos para alternativas futuras e decisão de arquitetura. A referência pública foi revalidada localmente no Stage 00.A; o fork XP não está disponível. Achados técnicos do upstream não comprovam vulnerabilidades na versão em produção. Nenhuma arquitetura foi selecionada e não há implementação nesta etapa.
 
 ## 1. Princípios obrigatórios
 
@@ -34,7 +34,7 @@ Baseline OWASP ASVS 5.0 L2, com seleção de L3 para funções privilegiadas, tr
 | Integração | WordPress real, WP_User/capabilities, sessões, reset, Application Passwords, REST/XML-RPC, multisite, settings, object cache, jobs e outros hooks. |
 | Contratos | Clientes OIDC/SAML, metadata/keys, Graph ou SCIM, mensagens/eventos de revogação, respostas 429/5xx, paginação/versão/schema. Dobles com entradas sintéticas e, em etapa aprovada, IdP de laboratório. |
 | Segurança e negativos | Claim inválida/ausente, assinatura 0/-1/false, issuer/audience/tenant divergentes, replay, CSRF, race, URLs inválidas, segredos/log, bypass de credenciais, overage, fallbacks e indisponibilidade. |
-| Regressão | Cada SEC-01 a SEC-13 e GOV-T01 a GOV-T09 rastreado para cenário automatizado e evidência. Migração conserva ID/autoria e rollback não reativa corp bloqueado. |
+| Regressão | Cada SEC-01 a SEC-16 e GOV-T01 a GOV-T09 rastreado para cenário automatizado e evidência. Migração conserva ID/autoria e rollback não reativa corp bloqueado. |
 | Carga/resiliência | Rollover, cache stampede, concorrência, indisponibilidade de nó, atraso/retries, volume típico e pico, latência e SLO revogação. |
 | Mutation Testing | Avaliar ferramenta (ex. Infection) e aplicar em regras críticas determinísticas, como negar sem assignment, expiry, bloqueio dominante, identificação e mapeamento. Mutantes sobreviventes relevantes exigem revisão. |
 

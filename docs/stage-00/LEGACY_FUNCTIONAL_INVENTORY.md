@@ -1,22 +1,22 @@
 # Stage 00 — Inventário funcional do legado
 
-**Referência:** código público de [aad-sso-wordpress/master](https://github.com/psignoret/aad-sso-wordpress), versão declarada 0.7.2, consultado em 21/12/2026. Não há checkout de upstream no workspace nem código customizado da XP. As conclusões sobre o upstream não comprovam vulnerabilidades na produção XP. Linhas de raw abaixo correspondem à numeração física a partir de 1. Onde indicado, L identifica a representação HTML da ferramenta de leitura. O SHA do master não pôde ser fixado.
+**Referência:** upstream [aad-sso-wordpress](https://github.com/psignoret/aad-sso-wordpress), versão 0.7.2, revalidado em 22/12/2026 nos 26 arquivos de [cópia local](../references/aad-sso-wordpress-master/), revisão informada `741dde044584c3386ab1745a496491514ff40d60`. As linhas agora correspondem aos arquivos físicos locais a partir de 1. A origem/hash do ZIP não foi independentemente verificada. Código customizado da XP permanece indisponível e achados do upstream não comprovam vulnerabilidades em produção.
 
 ## 1. Organização técnica
 
 | Arquivo / componente | Responsabilidade |
 |---|---|
-| [aad-sso-wordpress.php](https://github.com/psignoret/aad-sso-wordpress/blob/master/aad-sso-wordpress.php) | Bootstrap, classe singleton AADSSO, hooks, autenticação, associação/provisionamento, roles, sessão PHP, login/logout e debug. |
-| [Settings.php](https://github.com/psignoret/aad-sso-wordpress/blob/master/Settings.php) | Singleton AADSSO_Settings, defaults, opção persistente, merge de discovery, transient. |
-| [SettingsPage.php](https://github.com/psignoret/aad-sso-wordpress/blob/master/SettingsPage.php) | AADSSO_Settings_Page, formulário, Settings API, migração/reset, callbacks. |
-| [AuthorizationHelper.php](https://github.com/psignoret/aad-sso-wordpress/blob/master/AuthorizationHelper.php) | Classe estática, construção das URLs OAuth, troca de code, validação JWT e sessão. |
-| [GraphHelper.php](https://github.com/psignoret/aad-sso-wordpress/blob/master/GraphHelper.php) | Classe estática com settings global, requisições Microsoft Graph, cabeçalhos e parsing. |
+| [aad-sso-wordpress.php](../references/aad-sso-wordpress-master/aad-sso-wordpress.php) | Bootstrap, classe singleton AADSSO, hooks, autenticação, associação/provisionamento, roles, sessão PHP, login/logout e debug. |
+| [Settings.php](../references/aad-sso-wordpress-master/Settings.php) | Singleton AADSSO_Settings, defaults, opção persistente, merge de discovery, transient. |
+| [SettingsPage.php](../references/aad-sso-wordpress-master/SettingsPage.php) | AADSSO_Settings_Page, formulário, Settings API, migração/reset, callbacks. |
+| [AuthorizationHelper.php](../references/aad-sso-wordpress-master/AuthorizationHelper.php) | Classe estática, construção das URLs OAuth, troca de code, validação JWT e sessão. |
+| [GraphHelper.php](../references/aad-sso-wordpress-master/GraphHelper.php) | Classe estática com settings global, requisições Microsoft Graph, cabeçalhos e parsing. |
 | `lib/php-jwt/` | JWT e três classes de exceções incluídas diretamente; [inventário](DEPENDENCY_INVENTORY.md). |
-| `view/`, `languages/`, `login.css`, `index.php` | Interface, internacionalização, estilo e arquivo auxiliar. Subárvores não puderam ser enumeradas integralmente. |
+| `view/`, `languages/`, `login.css`, `index.php` | Template view/settings.php, catálogos .po/.pot/.mo, CSS da tela de login e index.php vazio de lógica. Arquivos enumerados na [baseline](DEPENDENCY_INVENTORY.md#5-inventário-físico-e-sha-256). |
 | `README.md`, `readme.txt`, `LICENSE.md`, `CONTRIBUTING.md`, `.gitignore` | Documentação, licença e metadados. |
-| [uninstall.php](https://github.com/psignoret/aad-sso-wordpress/blob/master/uninstall.php) | Verifica WP_UNINSTALL_PLUGIN e apaga a opção aadsso_settings; não há exclusão de WP_User nesse arquivo. |
+| [uninstall.php](../references/aad-sso-wordpress-master/uninstall.php) | Verifica WP_UNINSTALL_PLUGIN e apaga a opção aadsso_settings; não há exclusão de WP_User nesse arquivo. |
 
-Não foi localizada suíte de testes do plugin na listagem raiz. Existência de testes dentro da biblioteca ou de arquivos em outras revisões ainda precisa ser confirmada.
+A cópia completa fornecida não contém suíte de testes, configuração PHPUnit nem CI. README da biblioteca menciona testes históricos. O inventário de 26 arquivos com SHA-256 está em [Dependências](DEPENDENCY_INVENTORY.md).
 
 ## 2. Fluxo de login observado
 
@@ -56,31 +56,31 @@ sequenceDiagram
     WP-->>U: cookie WordPress e redirect
 ```
 
-A emissão do cookie é responsabilidade do core, a partir do resultado de autenticação. A biblioteca JWT é utilizada por um helper interno. O fluxo observado usa authorize code, scope openid e parâmetro resource, característico dos endpoints v1, com Microsoft Graph v1.0 como default. O discovery padrão usa common. Não há PKCE no request e não há integração SAML nesse fluxo. [AuthorizationHelper](https://github.com/psignoret/aad-sso-wordpress/blob/master/AuthorizationHelper.php), [Settings](https://github.com/psignoret/aad-sso-wordpress/blob/master/Settings.php).
+A emissão do cookie é responsabilidade do core, a partir do resultado de autenticação. A biblioteca JWT é utilizada por um helper interno. O fluxo observado usa authorize code, scope openid e parâmetro resource, característico dos endpoints v1, com Microsoft Graph v1.0 como default. O discovery padrão usa common. Não há PKCE no request e não há integração SAML nesse fluxo. [AuthorizationHelper](../references/aad-sso-wordpress-master/AuthorizationHelper.php), [Settings](../references/aad-sso-wordpress-master/Settings.php).
 
 ## 3. Funcionalidades e destino proposto
 
 | Funcionalidade | Comportamento evidenciado | Destino a avaliar |
 |---|---|---|
-| Bootstrap | Principal 60-87, 688-690. Inicializa settings, exige client ID, secret e redirect. | Preservar configuração explícita, validar integralmente. |
-| Início | 141-177, 506-509, 599-609. Link ou auto-forward, cria identificador em sessão. | Preservar UX, substituir controle de transação por biblioteca e registro efêmero seguro. |
-| Callback | 231-360; helper 47-90. GET code, state em sessão, troca back-channel. | Substituir tratamento e validação por fluxo de biblioteca apropriada se OIDC escolhido. |
-| Discovery | Settings 196-232. Carrega metadata, transient de 3600s e refresh por GET. | Preservar uso de metadata confiável, remover refresh anônimo, controlar rotação/falhas. |
-| Validação | Helper 101-144. RS256, certificado x5c e nonce, testes temporais na biblioteca. | Validação OIDC/SAML completa conforme alternativa escolhida. |
-| Microsoft Graph | GraphHelper 18-37 e 44-115. GET de usuário e POST checkMemberGroups. Access token de sessão. | Reavaliar necessidade, escopos e contrato; usar Graph suportado quando necessário. |
-| Associação | 363-384. UPN/unique_name via email/login, alias opcional. | Substituir matching automático por migração verificada e vínculo estável. |
-| Provisionamento | 389-445. Opcional; cria com nome, email, login e user_pass nulo. | Preservar opcionalidade, exigir autorização prévia e atomicidade. |
-| Roles | 455-485. Mapeia todos grupos encontrados, limpa e atribui roles, ou fallback, ou erro. Settings 251-264 inverte mapa role→grupos. | Preservar modo manual e avaliar App Roles/grupos; sem fallback permissivo. |
-| Logout | 514-557. Destroi sessão PHP; opcional redirect ao end_session_endpoint. | Preservar logout local; avaliar logout federado e revogação central, respeitar outras apps. |
-| Redirect | 164-193, 514-525. Guarda redirect_to e restaura no filtro; logout tem destino configurado. | Validar destinos locais/IdP e descartar estado consumido. |
-| Sessões | 531-543, helper 83-88. PHP session em login, token e state, cookie WP criado pelo core. | Sessão de transação curta e autorização local revogável. |
-| Admin | SettingsPage, admin_init/menu; configurações e mapa de roles, reset/migração de Settings.json via nonce. | Preservar ergonomia, policy imutável por ambiente, capabilities e segredo externo. |
-| Cache | Settings 208-216; invalidado na edição de endpoint em sanitize_settings. | Isolar por tenant/site/issuer, travas, expiração e métricas. |
-| Logs | Principal 617-653; Graph 91-99. Hook público e error_log; debug default falso. | Substituir por eventos sem PII desnecessária, auditoria e alertas. |
-| Alternativas | 152-176 e 231-360. Formulário local e retorno de usuário já autenticado; fluxo de reset do core permanece. | Preservar apenas exceções/fluxos independentes autorizados; controlar todas as credenciais de corp. |
-| Desativação/uninstall | Principal 91-101; uninstall remove options. | Procedimento controlado, preservar identidade e conteúdo; garantir rollback e revogação. |
+| Bootstrap | Principal 67-96, 744-746. Inicializa settings, exige client ID, secret e redirect. | Preservar configuração explícita, validar integralmente. |
+| Início | 153-193, 548-552, 649-661. Link ou auto-forward, cria identificador em sessão. | Preservar UX, substituir controle de transação por biblioteca e registro efêmero seguro. |
+| Callback | 250-390; helper 50-99. GET code, state em sessão, troca back-channel. | Substituir tratamento e validação por fluxo de biblioteca apropriada se OIDC escolhido. |
+| Discovery | Settings 211-250. Carrega metadata, transient de 3600s e refresh por GET. | Preservar uso de metadata confiável, remover refresh anônimo, controlar rotação/falhas. |
+| Validação | Helper 109-156 e JWT 67-135. RS256, certificado x5c e nonce, testes temporais na biblioteca. | Validação OIDC/SAML completa conforme alternativa escolhida. |
+| Microsoft Graph | GraphHelper 18-40 e 47-123. GET de usuário e POST checkMemberGroups. Access token de sessão. | Reavaliar necessidade, escopos e contrato; usar Graph suportado quando necessário. |
+| Associação | 392-417. UPN/unique_name via email/login, alias opcional. | Substituir matching automático por migração verificada e vínculo estável. |
+| Provisionamento | 421-483. Opcional; cria com nome, email, login e user_pass nulo. | Preservar opcionalidade, exigir autorização prévia e atomicidade. |
+| Roles | 493-527. Mapeia todos grupos encontrados, limpa e atribui roles, ou fallback, ou erro. Settings 271-283 inverte mapa role→grupos. | Preservar modo manual e avaliar App Roles/grupos; sem fallback permissivo. |
+| Logout | 557-603. Destroi sessão PHP; opcional redirect ao end_session_endpoint. | Preservar logout local; avaliar logout federado e revogação central, respeitar outras apps. |
+| Redirect | 178-211, 557-569. Guarda redirect_to e restaura no filtro; logout tem destino configurado. | Validar destinos locais/IdP e descartar estado consumido. |
+| Sessões | 575-588, helper 90-96. PHP session em login, token e state, cookie WP criado pelo core. | Sessão de transação curta e autorização local revogável. |
+| Admin | SettingsPage 21-56,61-118,162-188; admin_init/menu, configurações e mapa de roles, reset/migração de Settings.json via links nonced de view/settings.php 14-68. Migração pode prosseguir após erro de JSON; ver SEC-15. | Preservar ergonomia, policy imutável por ambiente, capabilities e segredo externo. |
+| Cache | Settings 224-233; invalidado na edição de endpoint em sanitize_settings (SettingsPage 425-431); reset/uninstall apagam settings, mas mantêm transient. | Isolar por tenant/site/issuer, travas, expiração e métricas. |
+| Logs | Principal 668-707; Graph 97-106. Hook público e error_log; debug default falso. | Substituir por eventos sem PII desnecessária, auditoria e alertas. |
+| Alternativas | 166-193 e 250-390. Formulário local e retorno de usuário já autenticado; fluxo de reset do core permanece. | Preservar apenas exceções/fluxos independentes autorizados; controlar todas as credenciais de corp. |
+| Desativação/uninstall | Principal 101-111; uninstall 4-9 remove options, sem revogar sessões ou remover WP_User. | Procedimento controlado, preservar identidade e conteúdo; garantir rollback e revogação. |
 
-Defaults documentados em Settings 60-167: provisioning, alias, auto-forward, mapeamento e logout completo desativados; fallback nulo; busca por email; login URL como redirect; common como authority padrão. O grupo é consultado apenas quando habilitado. A presença de WP_User por si só não prova assignment corporativo.
+Defaults documentados em Settings 64-181: provisioning, alias, auto-forward, mapeamento e logout completo desativados; fallback nulo; busca por email; login URL como redirect; common como authority padrão. O grupo é consultado apenas quando habilitado. A presença de WP_User por si só não prova assignment corporativo.
 
 ## 4. Superfícies de extensão WordPress
 
@@ -101,7 +101,7 @@ Defaults documentados em Settings 60-167: provisioning, alias, auto-forward, map
 | Action pública plugin | `aadsso_debug_log` | Mensagem, mesmo antes de checar debug |
 | Filters públicos plugin | `aadsso_debug`, `aadsso_debug_level` | Configuração do debug |
 
-Fontes: [principal 44-87, 141-154 e 617-652](https://github.com/psignoret/aad-sso-wordpress/blob/master/aad-sso-wordpress.php), [admin, construtor e get_editable_roles](https://github.com/psignoret/aad-sso-wordpress/blob/master/SettingsPage.php). Não identificados hooks próprios de SCIM, sincronização, revogação, Application Passwords, REST, XML-RPC e multisite nos arquivos centrais lidos. Confirmação da enumeração completa depende do checkout.
+Fontes locais: [principal 47-96,153-169 e 668-707](../references/aad-sso-wordpress-master/aad-sso-wordpress.php), [admin 21-56,162-188,336-343](../references/aad-sso-wordpress-master/SettingsPage.php). A busca em todos os PHP não identificou hooks próprios de SCIM, sincronização, revogação, Application Passwords, REST, XML-RPC e multisite. A enumeração de hooks do plugin fornecido foi concluída.
 
 ## 5. Fronteiras e persistência
 
@@ -110,4 +110,10 @@ Fontes: [principal 44-87, 141-154 e 617-652](https://github.com/psignoret/aad-ss
 - Options `aadsso_settings` por site, transient `aadsso_openid_configuration`, sessões PHP (`aadsso_antiforgery-id`, `aadsso_redirect_to`, token, signed-in flag e last_request), WP_User/capabilities/sessões core. Sem tabela própria identificada.
 - A governança no estado lido depende do login seguinte. Não há evidência de remoção sistêmica de privilégios quando um usuário sai do escopo. Logout federado, encerramento de sessão PHP e revogação de sessão WordPress são operações diferentes.
 
-Próximo passo obrigatório antes do aceite integral: inventário por SHA, revisão das subárvores, fontes físicas e testes de contrato com core e VIP alvo.
+## 6. Complemento Stage 00.A
+
+- Template `view/settings.php:6-12,14-68` usa options.php/settings_fields, nonce URL em ações de reset/migração e escapa textos e path em exibição do template. Handlers fazem verificações adicionais incompletas (SEC-13) e avisos de status são registrados em todas as páginas admin (SEC-16).
+- `SettingsPage.php:353-434,449-477,517-523,712-719` trata URLs como texto, aceita mapa de roles sem validação dos slugs contra editable_roles e renderiza secret em campo texto.
+- Ramo de erro do callback em principal 373-383 injeta descrição recebida em WP_Error, cuja renderização depende do core (SEC-14).
+- Cada validação consulta JWKS e tenta todos certificados x5c, sem escolher kid/tipo de chave; ACEITE sintético indevido reproduzido no helper, detalhes SEC-05/06 e [relatório](STAGE_00A_VALIDATION_REPORT.md).
+- PHP lint em todos os arquivos passou. O inventário local, subárvores e referências físicas estão completos para a cópia fornecida; testes integrados com WordPress/VIP e verificação do fork XP permanecem pendências de implementação/validação posteriores.

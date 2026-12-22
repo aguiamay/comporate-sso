@@ -1,14 +1,14 @@
 # XP Corporate SSO — Stage 00 Discovery & Security Assessment
 
-**Data:** 21/12/2026. **Status:** documentação preliminar concluída, aceite integral pendente de inventário do checkout upstream. Nenhuma implementação ou escolha de protocolo foi feita.
+**Data:** 21–22/12/2026. **Status:** Stage 00 e verificação complementar 00.A concluídos tecnicamente; aceite humano e início do Stage 01 aguardam aprovação. [Validação da baseline](STAGE_00A_VALIDATION_REPORT.md).
 
 ## 1. Sumário executivo
 
 O objetivo é viabilizar autenticação corporativa reutilizável em múltiplos projetos WordPress e VIP da XP, com autorização explícita e revogação efetiva de acessos. A arquitetura futura precisa preservar WP_User, IDs, autoria e histórico e coexistir com fluxos independentes de clientes, assinantes e integrações.
 
-O workspace entregue contém apenas o prompt e a pasta de documentação vazia. Tentativa de consultar o Git remoto via shell falhou por DNS. Foi possível inspecionar a referência pública via navegador em master, cabeçalho 0.7.2, sem obter SHA verificável ou toda a subárvore. O fork customizado Version: 999 informado pelo suporte e suas configurações de produção não foram disponibilizados. Os findings da referência pública não comprovam vulnerabilidades no ambiente XP.
+Na execução inicial, o workspace não continha o upstream e a consulta Git via shell falhou por DNS. No Stage 00.A a cópia local de 26 arquivos foi disponibilizada em docs/references/aad-sso-wordpress-master, versão 0.7.2 e SHA informado pelo ZIP 741dde044584c3386ab1745a496491514ff40d60. Os hashes de todos os arquivos foram registrados; ZIP original e autenticidade do SHA permanecem sem verificação independente. O fork customizado Version: 999 informado pelo suporte e suas configurações de produção não foram disponibilizados. Os findings da referência pública não comprovam vulnerabilidades no ambiente XP.
 
-A referência consultada implementa login OAuth/OIDC code flow, consulta Microsoft Graph, matching por UPN/unique_name, auto-provisionamento e mapeamento opcionais. Há lacunas relevantes na validação e na governança. As prioridades de risco são confirmar se a produção possui os mesmos caminhos, garantir bloqueio efetivo de sessões e credenciais corporativas, avaliar a associação de contas e revisar validação de token, inclusive o tratamento de erro OpenSSL. A referência pública tem release formal antiga e dependência JWT legada vendorizada. A VIP documenta suporte SAML e requer acesso de suporte e contas locais; a situação de suporte para OIDC custom precisa de confirmação.
+A referência consultada implementa login OAuth/OIDC code flow, consulta Microsoft Graph, matching por UPN/unique_name, auto-provisionamento e mapeamento opcionais. Há lacunas relevantes na validação e na governança. As prioridades de risco são confirmar se a produção possui os mesmos caminhos, garantir bloqueio efetivo de sessões e credenciais corporativas, avaliar a associação de contas e revisar validação de token, inclusive o tratamento de erro OpenSSL. A referência pública tem release formal antiga e dependência JWT legada vendorizada, identificada na base 4.0.0. SEC-05/06 tiveram aceite indevido de tokens reproduzido em testes isolados (certificados sintéticos, inclusive EC sob RS256). Também foram confirmados caminhos de migração/avisos defeituosos (SEC-15/16) e passagem de markup de erro de autenticação ao WordPress, com risco de XSS dependente do core (SEC-14). A VIP documenta suporte SAML e requer acesso de suporte e contas locais; a situação de suporte para OIDC custom precisa de confirmação.
 
 ## 2. Evidências e limites do diagnóstico técnico
 
@@ -21,7 +21,7 @@ A referência consultada implementa login OAuth/OIDC code flow, consulta Microso
 | Segurança positiva observada | Authorization code flow, allowlist RS256, comparação de state/nonce, exp/nbf/iat quando presentes, auto-provision desativado por padrão, erro explícito para grupos quando API retorna erro e nonce para reset/migração. |
 | Segurança incompleta | Matching mutável, ausência de política de lifecycle no fluxo lido, fallback local, claims incompletas, verificação OpenSSL truthy, PKCE ausente, atualização pública de metadata, dados de identidade em logs e secrets/tokens persistidos. |
 | Suporte VIP | [SSO](https://docs.wpvip.com/security-controls/wordpress/sso/) e [plugins de terceiros](https://docs.wpvip.com/plugins/third-party-plugins/) confirmam requisitos e avaliação caso a caso. |
-| Verificação | Leitura estática por navegador e documentos oficiais; skill OWASP pública consultada. Teste isolado da semântica de OpenSSL/PHP com chave sintética; sem checkout, diff, scanner de código, runtime do plugin, configuração do tenant ou ambiente real. |
+| Verificação | Código local completo inventariado, 12/12 PHP lint aprovados. Comparação normalizada JWT 4.0.0, Composer validate falha por lock desatualizado e audit sem pacote no lock. Testes CLI com chaves/tokens e funções WP simuladas. PHPCS/VIPCS/PHPStan indisponíveis; sem runtime WordPress ou ambiente real. [Validação](STAGE_00A_VALIDATION_REPORT.md). |
 
 ## 3. Riscos priorizados
 
@@ -29,21 +29,22 @@ A referência consultada implementa login OAuth/OIDC code flow, consulta Microso
 |---|---|---|
 | Imediata | Sessão/capability local persistente e fallback após desligamento (SEC-02/03) | Levantar população de contas corporativas e mecanismos, verificar revogação local e runbook de emergência. |
 | Imediata | Associação mutável de identidades e autorização implícita (SEC-01/04) | Revisar tenant/assignment, convidados, aliases, role defaults e colisões. Planejar vínculo estável preservando ID. |
-| Imediata | Validação de token e verificação de erro OpenSSL (SEC-05/06) | Comparar fonte XP, testar retorno -1 e tokens negativos em lab sintético. Potencial de alto impacto; sem prova de bypass remoto. |
+| Imediata | Validação de token e verificação de erro OpenSSL (SEC-05/06) | Comparar fonte XP, testar retorno -1 e tokens negativos em lab sintético. Aceite indevido demonstrado no helper sob certificados/tokens sintéticos, sem prova de bypass remoto. |
 | Alta | Metadata, CSRF/replay e supply chain (SEC-07 a 09, 12) | Identificar biblioteca, revisão completa do fluxo e dependências, impedir refresh anônimo e controlar origem/trust. |
 | Alta | Exposição de dados e secrets (SEC-10/11) | Revisar debug/hook, configuração e rotação de segredo, logging minimizado. |
-| Operacional | Azure AD Graph no histórico XP, requisitos VIP, migração e reset (SEC-13) | Confirmar interface atual, política de suporte, migração e recuperação auditáveis. |
+| Alta | Erros de login e HTML não escapado (SEC-14) | Validar versão/core e escaping; evitar mensagem de erro controlada pelo cliente. |
+| Operacional | Azure AD Graph no histórico XP, requisitos VIP, migração, reset e avisos (SEC-13/15/16) | Confirmar interface atual, política de suporte, migração e recuperação auditáveis. |
 
-Contagem do [relatório de auditoria](SECURITY_AUDIT.md) (13 findings):
+Contagem do [relatório de auditoria](SECURITY_AUDIT.md) (16 findings, 13 revalidados e três novos):
 
 | Severidade | Total |
 |---|---:|
 | Crítica | 0 |
 | Alta | 4 |
-| Média | 8 |
-| Baixa | 1 |
+| Média | 10 |
+| Baixa | 2 |
 
-Confiança: 8 confirmados no código público analisado, 1 provável, 3 dependentes de configuração, 1 defense-in-depth, 0 classificados como dependente de runtime e 0 não aplicáveis. Testes em runtime permanecem pendentes inclusive para avaliar a explorabilidade dos defeitos confirmados. Não há CVE atribuída à XP nem certificação OWASP.
+Confiança: 11 confirmados no código local analisado, 4 dependentes de configuração, 1 defense-in-depth, 0 prováveis, 0 classificados como dependente de runtime e 0 não aplicáveis. SEC-12 elevou confiança de provável para confirmado. Severidades originais preservadas. Testes CLI comprovam caminhos específicos, enquanto exploração WordPress/Entra real e aplicabilidade à XP continuam sem demonstração. Não há CVE atribuída à XP nem certificação OWASP.
 
 ## 4. Diagnóstico de governança
 
@@ -69,7 +70,7 @@ Nenhuma alteração executada sobre o legado.
 
 ## 6. Recomendação fundamentada para Stage 01
 
-Após resolver a lacuna de fonte e aprovação humana, realizar **avaliação comparativa de alternativas e desenho de arquitetura**, orientados pela governança e suporte VIP. Não escolher protocolo antes da análise:
+Após aprovação humana da baseline validada no Stage 00.A, realizar **avaliação comparativa de alternativas e desenho de arquitetura**, orientados pela governança e suporte VIP. Não escolher protocolo antes da análise:
 
 | Alternativa | Pontos a testar | Desvantagens e riscos a ponderar |
 |---|---|---|
@@ -92,5 +93,6 @@ Combinar caminhos de aquisição com protocolo, avaliar obrigatório versus dese
 - [Requisitos de engenharia](ENGINEERING_REQUIREMENTS.md)
 - [Questões abertas](OPEN_QUESTIONS.md)
 - [Checklist e limitações](STAGE_00_ACCEPTANCE.md)
+- [Validação Stage 00.A](STAGE_00A_VALIDATION_REPORT.md)
 
-O material de descoberta já permite planejar a triagem. O Stage 00 permanece com aceite integral condicionado ao checkout identificável, inventário de arquivos e dependências, revisão das áreas não acessíveis e atualização de evidências. A decisão de arquitetura e o início de Stage 01 aguardam aprovação humana.
+O Stage 00.A encerra a pendência de fonte local e inventário para o propósito de comparar alternativas. As lacunas restantes (autenticidade independente do ZIP, histórico, fork de produção, scans especializados e testes de integração) foram registradas, com ações para estágios posteriores. A recomendação é prosseguir para Stage 01 após aceite humano. A decisão arquitetural permanece pendente.
