@@ -1,6 +1,6 @@
 # XP Corporate SSO — Estado do projeto
 
-**Atualização:** 23/12/2026. **Stage atual:** 03.A — laboratório local preparado e avaliação documental de dependências, aguardando revisão humana. DDEV WordPress existente corrigido com autorização, Keycloak 26.8.4 com discovery HTTPS confirmado no host e container. Facile-it 1.2.0 recomendado condicionalmente para POC. Instalação de dependências, testes de biblioteca e login manual pendentes. Stage 00–02 preservados como baseline documental. Nenhuma implementação SSO iniciada.
+**Atualização:** 23/12/2026. **Stage atual:** 03.A.1 — fundação de engenharia e isolamento do laboratório implementados, aguardando revisão humana. O responsável confirmou as verificações manuais do Stage 03.A. WordPress 7.2 DDEV com plugin mínimo ativo, Keycloak 26.8.4 preservado, facile-it 1.2.0 fixado experimentalmente no lock. Composer, PHPCS, PHPStan e PHPUnit validados no PHP 8.4.20; PHP 8.3.30 validado em plataforma, lint e testes independentes. Nenhum fluxo SSO implementado.
 
 ## Contexto e objetivos
 
@@ -30,12 +30,13 @@ O código customizado em produção não está disponível. O suporte informou v
 | Aceite Stage 00/00.A | Inventário local, hashes e referências físicas concluídos, 16 findings (13 revalidados + 3 novos), lint 12/12 e provas isoladas. Aceite humano concedido para Stage 01. |
 | Aceite Stage 01 R1 | Avaliação documental aceita para desenho Stage 02; todos candidatos ainda com gates pendentes. |
 | Aceite Stage 02 | Arquitetura/threat model propostos, rastreabilidade SEC/GOV, critérios de biblioteca e POC. Execução do Stage 03.A solicitada pelo responsável. |
-| Aceite Stage 03.A | Lab e discovery verificados, seleção condicional, ferramentas propostas. Revisão humana e gates pendentes. |
+| Aceite Stage 03.A | Seis verificações manuais confirmadas pelo responsável conforme prompt Stage 03.A.1. Instalação e revisão da fundação autorizadas. |
+| Aceite Stage 03.A.1 | Fundação e isolamento validados, 3 testes/7 assertions e composer check verde. Aceite humano e gates de POC pendentes. |
 
 ## Próximas etapas propostas
 
-1. Revisar resultados Stage 03.A e checklist manual. Aprovar ferramentas e resolução de dependências.
-2. Fechar gates de biblioteca, versões, lock e auditoria antes do fluxo OIDC.
+1. Revisar Stage 03.A.1, evidências, checklist e limitações; aprovar fundação.
+2. Confirmar gates do perfil OIDC e política de algoritmos durante a POC com versão fixada experimentalmente.
 3. Stage 03.B: POC vertical própria com identidade e fonte de grant sintéticas, fluxo OIDC e revogação local.
 4. Stage 03.C: validar WPO365 com edição disponível/legítima, comparar gates e revisar ADR. Se edição indisponível, registrar limitação, não declarar B1 tecnicamente refutado.
 5. Após seleção fundamentada e aceite, implementação, testes, revisão independente, migração, rollout e operação; implementação de D2 e validações IAM/AppSec/VIP quando pertinentes à adoção real.
@@ -93,3 +94,14 @@ A cópia extraída foi identificada e verificada por hashes; Git do workspace es
 | [DEPENDENCY_EVALUATION](stage-03a/DEPENDENCY_EVALUATION.md) | Comparação e gates |
 | [TOOLCHAIN_SETUP](stage-03a/TOOLCHAIN_SETUP.md) | Ferramentas propostas |
 | [VALIDATION_REPORT](stage-03a/VALIDATION_REPORT.md) | Evidências e checklist |
+
+### Stage 03.A.1
+
+| Documento | Conteúdo |
+|---|---|
+| [ENGINEERING_FOUNDATION](stage-03a1/ENGINEERING_FOUNDATION.md) | Estrutura, Composer e build runtime |
+| [LAB_ISOLATION_REPORT](stage-03a1/LAB_ISOLATION_REPORT.md) | Montagens DDEV e validação do lab |
+| [DEPENDENCY_REPORT](stage-03a1/DEPENDENCY_REPORT.md) | Lock, licenças e findings |
+| [TOOLCHAIN_REPORT](stage-03a1/TOOLCHAIN_REPORT.md) | Ferramentas e regras de qualidade |
+| [TESTING_STRATEGY](stage-03a1/TESTING_STRATEGY.md) | Suítes e testes reais |
+| [VALIDATION_REPORT](stage-03a1/VALIDATION_REPORT.md) | Resultados e aceite |

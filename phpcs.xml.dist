@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<ruleset name="Corporate SSO">
+    <file>plugin</file>
+    <file>tests</file>
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <arg name="extensions" value="php"/>
+    <rule ref="WordPress"/>
+    <rule ref="WordPress-VIP-Go"/>
+    <rule ref="PHPCompatibilityWP"/>
+    <!-- PSR-4 class filenames retain case and match their class names. -->
+    <rule ref="WordPress.Files.FileName">
+        <exclude-pattern>*/plugin/src/*</exclude-pattern>
+        <exclude-pattern>*/tests/*</exclude-pattern>
+    </rule>
+    <config name="testVersion" value="8.3-"/>
+</ruleset>

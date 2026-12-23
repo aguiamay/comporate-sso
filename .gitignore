@@ -1,0 +1,5 @@
+/vendor/
+/plugin/vendor/
+/.tools/
+/.phpunit.cache/
+/.phpstan-cache/

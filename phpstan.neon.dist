@@ -1,0 +1,8 @@
+parameters:
+    level: 5
+    phpVersion: 80300
+    paths:
+        - plugin/corporate-sso.php
+        - plugin/src
+        - tests
+    tmpDir: .phpstan-cache

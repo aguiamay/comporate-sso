@@ -1,0 +1,57 @@
+{
+    "name": "xp/corporate-sso",
+    "description": "Reusable corporate OpenID Connect authentication for WordPress",
+    "type": "wordpress-plugin",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "facile-it/php-openid-client": "~1.2.0",
+        "nyholm/psr7": "^1.8",
+        "symfony/http-client": "^7.4"
+    },
+    "require-dev": {
+        "automattic/vipwpcs": "^3.1",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+        "phpcompatibility/phpcompatibility-wp": "^2.1.8",
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^12.5",
+        "squizlabs/php_codesniffer": "^3.13.5",
+        "wp-coding-standards/wpcs": "^3.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "CorporateSso\\": "plugin/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "CorporateSso\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        },
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "php-http/discovery": false
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "lint": "find plugin tests tools -path plugin/vendor -prune -o -name '*.php' -type f -print0 | xargs -0 -r -n1 php -l",
+        "cs": "phpcs --standard=phpcs.xml.dist",
+        "analyse": "phpstan analyse --configuration=phpstan.neon.dist --no-progress",
+        "test": "phpunit --configuration=phpunit.xml.dist",
+        "build-runtime": "bash tools/build-runtime.sh",
+        "check": [
+            "@composer validate --strict",
+            "@composer check-platform-reqs",
+            "@composer audit --locked",
+            "@lint",
+            "@cs",
+            "@analyse",
+            "@test"
+        ]
+    }
+}
