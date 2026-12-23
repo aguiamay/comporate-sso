@@ -13,3 +13,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/vendor/autoload.php';
+
+add_action( 'plugins_loaded', array( \CorporateSso\Bootstrap\Plugin::class, 'boot' ) );

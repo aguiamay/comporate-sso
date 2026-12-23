@@ -1,6 +1,8 @@
 parameters:
     level: 5
     phpVersion: 80300
+    scanFiles:
+        - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
     paths:
         - plugin/corporate-sso.php
         - plugin/src

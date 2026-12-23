@@ -1,0 +1,23 @@
+# Gate OIDC — Facile-it 1.2.0
+
+Fonte primária: código instalado do lock 1.2.0 e php-jose-verifier 1.0.2. Revisão antes da execução de sessões WP sintéticas. Nenhuma criptografia ou decodificação JWT própria em runtime.
+
+| Requisito | Evidência na biblioteca / integração | Resultado |
+|---|---|---|
+| Authorization Code + cliente confidencial | AuthorizationService::getAuthorizationUri, callback/fetchToken/grant, ClientSecretBasic::createRequest; test verifica POST Basic, redirect e verifier | PASS contrato |
+| PKCE S256 | AuthSession::setCodeVerifier e fetchToken, integração gera challenge SHA-256 base64url e verifier aleatório; discovery exige S256 | PASS contrato |
+| State/nonce | Biblioteca não compara state da callback nem exige presença nonce; integração consome state no servidor, vincula browser, TTL; verifica nonce obrigatória nos claims já verificados | PASS contrato + consumo WP; concorrência real não medida |
+| Algoritmo | ClientMetadata `id_token_signed_response_alg=RS256`, AbstractTokenVerifier::create com AlgorithmChecker e assinatura obrigatória (none só se esperado none); JOSE Validate::run usa JWSVerifier | PASS rejeição `none`, RS384 e assinatura incorreta |
+| Claims | IdTokenVerifier::verify exige iss/sub/aud/exp/iat; AbstractTokenVerifier::create usa issuer, audience, iat, exp, nbf, nonce; integração exige ID token, nonce, subject não vazio, audience única, azp quando presente, iat/exp inteiros e janela de iat 5 min | PASS contrato positivo/negativo |
+| JWKS/rotação | JwksProviderBuilder injeta PSR-18, reload por kid desconhecido, sem cache persistente; teste primeira resposta sem chave e segunda com chave, e falha de rede | PASS contrato; rotação real Keycloak NOT RUN |
+| Transporte | PSR-18 `HttpTransport`, somente três URLs HTTPS exatas, método fixo, sem redirects, timeout 3 s, sslverify=true e tamanho limitado; WP HTTP API real retornou 200 discovery/JWKS | PASS local |
+| Discovery | issuer/authorization/token/JWKS exatos, capabilities code/S256/RS256/basic/form_post obrigatórias | PASS contrato e discovery live |
+| Sessão e replay | state hash único, browser hash, nonce/verifier temporários, consumo DELETE condicional, DB TTL; callback POST e issuer obrigatório | PASS integração store, sem teste paralelo |
+| Tokens e logs | somente identidade imutável atravessa porta, tokens descartados, callback form_post, Referrer-Policy no-referrer e mensagens genéricas | REVIEWED + testes parciais |
+| Autenticação real | realm fornece discovery, cliente possui configuração inicial prevista, segredo local ausente | BLOCKED |
+
+As transitivas `web-token/jwt-unsecured` e `web-token/jwt-rsa15` seguem no lock por dependência de jwt-library. Nenhuma configuração permissiva é usada. Política RS256 é explícita, nenhuma `none`, RSA1_5 ou algoritmo alternativo aceito no perfil. JOSE utiliza o mecanismo de assinatura da biblioteca e chaves obtidas apenas do JWKS configurado. RSA1_5 é mecanismo de criptografia de chave e a integração não habilita ID tokens criptografados. Testes exercitam RSA efêmera 2048 bits, assinatura válida/incorreta, RS384, none, issuer/audience/nonce inválidos, nonce ausente, subject vazio, exp/iat inválidos, token ausente, discovery inesperado e JWKS indisponível. Testes negativos não aceitam falha de assertion do PHPUnit como sucesso de rejeição.
+
+O code, verifier e credencial do cliente são entregues às APIs da biblioteca, que verifica assinatura e claims. As verificações adicionais são requisitos do perfil sobre resultado verificado, evitando aceitar TokenSet sem ID token. Protocolo de retorno `form_post` anunciado no discovery real. Cookie de vínculo `__Host-`, Secure, HttpOnly, SameSite=None para POST entre origens; 10 min, estado 5 min. Não aceitar callback GET, HTTP, sem issuer, state ou code. `SAVEQUERIES` em modo ativo impede início e retorno; status no lab off. Nenhuma persistência de access/refresh/ID token. A tabela transitória contém nonce e verifier até consumo/expiração, limpeza de vencidos no próximo início. DB errors do insert de transação suprimidos para evitar imprimir query sensível, com falha genérica.
+
+Recomendação: manter facile-it 1.2.0 como candidato condicional. A API oferece o caminho necessário, mas o contrato controlado e a comunicação live de discovery/JWKS ainda não comprovam a autenticação real, colisões de autoload, transporte VIP, comportamento Entra e condições operacionais. Não avançar a adoção sem fechar P02/P19 e demais gates. [OIDC Core](https://openid.net/specs/openid-connect-core-1_0.html), [RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html), [facile-it](https://github.com/facile-it/php-openid-client/tree/1.2.0), [JOSE verifier](https://github.com/facile-it/php-jose-verifier/tree/1.0.2).

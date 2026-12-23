@@ -1,6 +1,6 @@
 # XP Corporate SSO — Estado do projeto
 
-**Atualização:** 23/12/2026. **Stage atual:** 03.A.1 — fundação de engenharia e isolamento do laboratório implementados, aguardando revisão humana. O responsável confirmou as verificações manuais do Stage 03.A. WordPress 7.2 DDEV com plugin mínimo ativo, Keycloak 26.8.4 preservado, facile-it 1.2.0 fixado experimentalmente no lock. Composer, PHPCS, PHPStan e PHPUnit validados no PHP 8.4.20; PHP 8.3.30 validado em plataforma, lint e testes independentes. Nenhum fluxo SSO implementado.
+**Atualização:** 23/12/2026. **Stage atual:** 03.B — POC modular implementada, contrato OIDC e governança WP real validados; autenticação ponta a ponta do Keycloak bloqueada até configurar segredo local do cliente e vínculos UUID das identidades fictícias. Fundação 03.A.1 aceita pelo responsável conforme prompt. Facile-it 1.2.0 permanece candidato condicional; composer check verde (8 testes/88 assertions). Stage 03.C não iniciado.
 
 ## Contexto e objetivos
 
@@ -31,13 +31,14 @@ O código customizado em produção não está disponível. O suporte informou v
 | Aceite Stage 01 R1 | Avaliação documental aceita para desenho Stage 02; todos candidatos ainda com gates pendentes. |
 | Aceite Stage 02 | Arquitetura/threat model propostos, rastreabilidade SEC/GOV, critérios de biblioteca e POC. Execução do Stage 03.A solicitada pelo responsável. |
 | Aceite Stage 03.A | Seis verificações manuais confirmadas pelo responsável conforme prompt Stage 03.A.1. Instalação e revisão da fundação autorizadas. |
-| Aceite Stage 03.A.1 | Fundação e isolamento validados, 3 testes/7 assertions e composer check verde. Aceite humano e gates de POC pendentes. |
+| Aceite Stage 03.A.1 | Fundação e isolamento validados, 3 testes/7 assertions e composer check verde. Aceite humano confirmado no prompt 03.B. |
+| Aceite Stage 03.B | Contratos OIDC e governança WP real verdes, E2E Keycloak ainda bloqueado por segredo e UUIDs. Revisão humana pendente. |
 
 ## Próximas etapas propostas
 
-1. Revisar Stage 03.A.1, evidências, checklist e limitações; aprovar fundação.
-2. Confirmar gates do perfil OIDC e política de algoritmos durante a POC com versão fixada experimentalmente.
-3. Stage 03.B: POC vertical própria com identidade e fonte de grant sintéticas, fluxo OIDC e revogação local.
+1. Configurar segredo local de `wordpress-lab` e vincular identidades fictícias pelos UUIDs do realm.
+2. Executar o guia de validação real e fechar gates pendentes P02–P10/P14/P19 do Stage 03.B.
+3. Revisar evidências e aprovar Stage 03.B.
 4. Stage 03.C: validar WPO365 com edição disponível/legítima, comparar gates e revisar ADR. Se edição indisponível, registrar limitação, não declarar B1 tecnicamente refutado.
 5. Após seleção fundamentada e aceite, implementação, testes, revisão independente, migração, rollout e operação; implementação de D2 e validações IAM/AppSec/VIP quando pertinentes à adoção real.
 
@@ -105,3 +106,14 @@ A cópia extraída foi identificada e verificada por hashes; Git do workspace es
 | [TOOLCHAIN_REPORT](stage-03a1/TOOLCHAIN_REPORT.md) | Ferramentas e regras de qualidade |
 | [TESTING_STRATEGY](stage-03a1/TESTING_STRATEGY.md) | Suítes e testes reais |
 | [VALIDATION_REPORT](stage-03a1/VALIDATION_REPORT.md) | Resultados e aceite |
+
+### Stage 03.B
+
+| Documento | Conteúdo |
+|---|---|
+| [IMPLEMENTATION_REPORT](stage-03b/IMPLEMENTATION_REPORT.md) | Arquitetura, marcos e mudanças |
+| [OIDC_CONFORMANCE_REPORT](stage-03b/OIDC_CONFORMANCE_REPORT.md) | Gate biblioteca, RS256, PKCE e transporte |
+| [AUTHORIZATION_AND_LIFECYCLE_REPORT](stage-03b/AUTHORIZATION_AND_LIFECYCLE_REPORT.md) | Grant, bloqueio e sessões |
+| [TEST_REPORT](stage-03b/TEST_REPORT.md) | Resultados observados e gates pendentes |
+| [MANUAL_VALIDATION_GUIDE](stage-03b/MANUAL_VALIDATION_GUIDE.md) | Configuração e testes browser |
+| [STAGE_03B_ACCEPTANCE](stage-03b/STAGE_03B_ACCEPTANCE.md) | Checklist de aceite |

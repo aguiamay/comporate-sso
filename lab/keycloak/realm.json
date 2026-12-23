@@ -17,6 +17,7 @@
   ],
   "users": [
     {"username": "alice-lab", "enabled": true, "firstName": "Alice", "lastName": "Fixture", "email": "alice@example.invalid", "emailVerified": true},
-    {"username": "bob-lab", "enabled": true, "firstName": "Bob", "lastName": "Fixture", "email": "bob@example.invalid", "emailVerified": true}
+    {"username": "bob-lab", "enabled": true, "firstName": "Bob", "lastName": "Fixture", "email": "bob@example.invalid", "emailVerified": true},
+    {"username": "revoked-lab", "enabled": true, "firstName": "Revoked", "lastName": "Fixture", "email": "revoked@example.invalid", "emailVerified": true}
   ]
 }
