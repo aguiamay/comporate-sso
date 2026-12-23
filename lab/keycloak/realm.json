@@ -1,0 +1,22 @@
+{
+  "realm": "corporate-sso-lab",
+  "enabled": true,
+  "sslRequired": "all",
+  "registrationAllowed": false,
+  "clients": [
+    {
+      "clientId": "wordpress-lab",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": ["https://wp.ddev.site/sso-lab/callback"],
+      "attributes": {"pkce.code.challenge.method": "S256"}
+    }
+  ],
+  "users": [
+    {"username": "alice-lab", "enabled": true, "firstName": "Alice", "lastName": "Fixture", "email": "alice@example.invalid", "emailVerified": true},
+    {"username": "bob-lab", "enabled": true, "firstName": "Bob", "lastName": "Fixture", "email": "bob@example.invalid", "emailVerified": true}
+  ]
+}

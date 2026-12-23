@@ -1,0 +1,27 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: [start, --db=dev-file, --import-realm, --http-enabled=false]
+    environment:
+      KC_HOSTNAME: https://corporate-sso-keycloak.ddev.site:8443
+      KC_HTTPS_CERTIFICATE_FILE: /tls/server.pem
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /tls/server-key.pem
+      KC_BOOTSTRAP_ADMIN_USERNAME: lab-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${LAB_ADMIN_PASSWORD:?Generate a local password}
+    ports:
+      - '127.0.0.1:8443:8443'
+    volumes:
+      - ./realm.json:/opt/keycloak/data/import/realm.json:ro
+      - ./.local/tls:/tls:ro
+      - keycloak-data:/opt/keycloak/data
+    networks:
+      default: {}
+      wordpress:
+        aliases:
+          - corporate-sso-keycloak.ddev.site
+networks:
+  wordpress:
+    external: true
+    name: ddev-wp_default
+volumes:
+  keycloak-data:
